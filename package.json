@@ -1,0 +1,19 @@
+{
+  "name": "labelgate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --import tsx --test test/*.test.js",
+    "deploy": "npx wrangler@4 deploy"
+  },
+  "dependencies": {
+    "hono": "^5.0.0",
+    "yaml": "^2.9.1"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}
