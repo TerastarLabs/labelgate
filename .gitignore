@@ -1,0 +1,4 @@
+.dev.vars
+.wrangler/
+*.pem
+node_modules/
