@@ -2,8 +2,12 @@ import { raw } from 'hono/html';
 import { defaultLabels } from './scheme.js';
 
 const install = 'https://github.com/apps/terastarlabs-labelgate/installations/new';
+const icon = 'data:image/svg+xml,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#b4f799"/><g stroke="#10292e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M8 8h9l11 11-9 9L8 17Z"/><circle cx="13.5" cy="13.5" r="1.7" fill="#10292e" stroke="none"/></g></svg>`,
+);
+
 const css = `
-:root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#142c31;background:#fafbf6;line-height:1.55;--ink:#10292e;--mint:#b4f799}
+:root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#142c31;background:#fafbf6;line-height:1.55;--ink:#10292e;--accent:#b4f799}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,pre{margin:0}
 a{color:inherit;text-underline-offset:5px}
@@ -14,6 +18,7 @@ nav,.brand,.row,footer,.actions{display:flex;align-items:center;gap:22px}
 nav,footer{justify-content:space-between;padding:24px 0}
 nav{border-bottom:1px solid #ffffff25}
 nav a,footer a{font-weight:600;font-size:15px;text-decoration:none}
+.brand img{border-radius:25%;box-shadow:-3px 3px #84bcfa}
 .brand{gap:10px;font-size:23px;letter-spacing:-1px;font-weight:750}
 .hero,.split{display:grid;grid-template-columns:1.12fr 1fr;gap:7%;align-items:center;padding:86px 0 100px}
 h1,h2,h3{line-height:1.08;letter-spacing:-.045em;text-wrap:balance}
@@ -21,14 +26,14 @@ h1{font-size:clamp(48px,5.6vw,78px)}
 h2{font-size:clamp(34px,4vw,52px)}
 h3{font-size:22px;margin-bottom:10px}
 .intro{font-size:19px;color:#c5d8d8;margin:24px 0 32px;max-width:490px}
-.button{background:var(--mint);color:var(--ink);border-radius:9px;padding:14px 20px;font-weight:750;text-decoration:none;display:inline-block}
+.button{background:var(--accent);color:var(--ink);border-radius:9px;padding:14px 20px;font-weight:750;text-decoration:none;display:inline-block}
 .kicker,small,pre,code,.number{font-family:ui-monospace,monospace}
 .kicker{font-size:13px;letter-spacing:.11em;font-weight:bold;text-transform:uppercase;color:#34725b;margin-bottom:18px}
-header .kicker{color:var(--mint)}
+header .kicker{color:var(--accent)}
 .stage{position:relative;isolation:isolate;padding:34px 12px;background:radial-gradient(#507074 1px,transparent 1px) center/17px 17px}
 .card{color:var(--ink);position:relative;background:#fff;border-radius:17px;padding:28px;box-shadow:0 12px 35px #0003}
 .card:before,.card:after{content:"";position:absolute;inset:0;border-radius:inherit;background:#84bcfa;transform:rotate(-6deg);z-index:-2}
-.card:after{background:var(--mint);transform:rotate(4deg);z-index:-1}
+.card:after{background:var(--accent);transform:rotate(4deg);z-index:-1}
 small,.number{color:#55656b;font-size:14px}
 .card h3{margin:14px 0 22px;font-size:24px}
 fieldset{margin:0;border:0;padding:0;min-width:0}
@@ -87,6 +92,7 @@ export function Homepage({ installed }: { installed: boolean }) {
 					<title>Labelgate — Labels that say why a PR waits</title>
 					<meta name="description" content="Sync labels across GitHub repositories and show which pull requests still need testing or verification. Try the Label gate demo." />
 					<link rel="canonical" href="https://labelgate.terastar.net/" />
+					<link rel="icon" type="image/svg+xml" href={icon} />
 					<style>{raw(css)}</style>
 				</head>
 				<body>
@@ -97,17 +103,13 @@ export function Homepage({ installed }: { installed: boolean }) {
 					<header><div class="wrap">
 						<nav>
 							<a class="brand" href="/">
-								<svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
-									<path fill="#84bcfa" d="M2 9h21l12 12-12 12H2Z"/>
-									<path fill="#b4f799" stroke="#10292e" stroke-width="2" d="M1 3h21l12 12-12 12H1Z"/>
-									<circle fill="#10292e" cx="23" cy="15" r="3"/>
-								</svg>Labelgate
+								<img src={icon} width="34" height="34" alt="" />Labelgate
 							</a>
 							<div class="row"><a href="#labels">Labels</a><a href="#config">Configuration</a></div>
 						</nav>
 						<div class="hero">
 							<div>
-								<div class="kicker">GitHub App by TerastarLabs</div>
+								<div class="kicker">PR labels · TerastarLabs</div>
 								<h1>Labels that say why a PR waits.</h1>
 								<p class="intro">Give every repository the same labels. Add a <code>needs-*</code> label to flag unfinished work. Require the Label gate status to keep the PR from merging until it’s cleared.</p>
 								<div class="actions"><a class="button" href={install}>Install on GitHub ↗</a><a href="#setup">How it works</a></div>
