@@ -26,31 +26,25 @@ Labelgate never adds labels to or removes labels from pull requests. It only def
 
 ## Configuration
 
-Edit the shared defaults in [`defaults/labelgate.yaml`](defaults/labelgate.yaml), or customize an individual repository in `.github/labelgate.yaml` on its default branch. This repository's [config](.github/labelgate.yaml) disables and deletes `needs-hardware`, since hardware testing does not apply here.
+Edit the shared defaults in [`defaults/labelgate.yaml`](defaults/labelgate.yaml), or customize an individual repository in `.github/labelgate.yaml` on its default branch. This repository's [config](.github/labelgate.yaml) omits `needs-hardware`, since hardware testing does not apply here.
 
-Without `.github/labelgate.yaml`, Labelgate uses the default scheme above. A config overrides it by label name:
+Without `.github/labelgate.yaml`, Labelgate uses [the default scheme](defaults/labelgate.yaml). When the file exists, it is the complete scheme. Copy the defaults and edit them, or write your own:
 
 ```yaml
 # .github/labelgate.yaml
 labels:
-  needs-alpha:
-    color: "fbca04"                 # recolor a default; its description is kept
   needs-design:
     color: "d93f0b"
     description: Needs a design decision before merging
-  stale: false                      # leave a default out of the scheme
-remove: [wontfix]                   # delete these labels from the repository
-block: ["needs-*", "do-not-merge"]  # labels that fail the status
+  on-hold:
+    color: "fbca04"
+    description: Paused for now
+block: ["needs-*", "on-hold"]
 ```
 
-| Key | Default | Meaning |
-|---|---|---|
-| `defaults` | `true` | Start from the default scheme. Set `false` to define every label yourself. |
-| `labels` | | Label name to `{color, description}`, or `false` to drop a default. Naming a default label merges with it; a new name adds a label. |
-| `remove` | `[]` | Labels to delete from the repository. Deleting a label also takes it off every issue and PR. Without this list, Labelgate deletes nothing. |
-| `block` | `["needs-*"]` | Label patterns that fail the status. `*` matches any run of characters; matching ignores case. |
+`labels` maps label names to a color and optional description. `block` lists patterns that fail the status. Both default to empty when omitted from a repository config. Patterns match case-insensitively, with `*` matching any run of characters. No fields are inherited from the defaults.
 
-Colors are six hex digits, with or without `#`; quote them in YAML so `000000` stays text. Descriptions are at most 100 characters and names at most 50, as GitHub allows. Label names match the way GitHub matches them, ignoring case, so `Idea` in a repository is renamed to `idea` rather than duplicated. A label in the scheme is created if missing, and its color, description and capitalization are updated if they differ. Dropping a default with `false` only stops Labelgate managing it; it doesn't delete it.
+Colors are six hex digits, with or without `#`; quote them in YAML so `000000` stays text. Descriptions are at most 100 characters and names at most 50. Names match case-insensitively. Labels in the file are created or updated. Existing labels omitted from the file are left alone; delete unwanted repository labels through GitHub.
 
 An invalid config fails the status with the problem in its description, and fails the sync delivery with the same message.
 
@@ -103,7 +97,7 @@ Set a `STATUS_CONTEXT` variable to change the status name.
 
 ## Development
 
-Use Node.js 24 or later. Run `npm ci`, then `npm test`. `src/scheme.js` holds the default scheme, config validation, sync plan and blocking rule; `src/labels.js` talks to GitHub; `src/index.tsx` routes the product page and signed webhook deliveries; `src/homepage.tsx` is the product page. Tests fake GitHub and do not replace a check against an installed app.
+Use Node.js 24 or later. Run `npm ci`, then `npm test`. `defaults/labelgate.yaml` holds the shared scheme; `src/scheme.js` handles config validation, sync plan and blocking rule; `src/labels.js` talks to GitHub; `src/index.tsx` routes the product page and signed webhook deliveries; `src/homepage.tsx` is the product page. Tests fake GitHub and do not replace a check against an installed app.
 
 ```bash
 npm test

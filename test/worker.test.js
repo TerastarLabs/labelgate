@@ -30,7 +30,6 @@ function fakeGitHub(t, {labels = [], prLabels = [], configs = {}, errors = {}} =
     if (path === '/repos/o/r/labels' && init.method === 'GET') return Response.json(searchParams.get('page') === '1' ? labels : []);
     if (path === '/repos/o/r/labels' && init.method === 'POST') return Response.json(body, {status: 201});
     if (path.startsWith('/repos/o/r/labels/') && init.method === 'PATCH') return Response.json(body);
-    if (path.startsWith('/repos/o/r/labels/') && init.method === 'DELETE') return new Response(null, {status: 204});
     if (path.startsWith('/repos/o/r/statuses/')) return Response.json(body, {status: 201});
     return Response.json({message: `unexpected ${init.method} ${path}`}, {status: 500});
   });
@@ -87,7 +86,7 @@ test('installing the app creates the default labels and leaves other labels alon
   const calls = fakeGitHub(t, {labels: [{name: 'alpha', color: '000000', description: 'deploy'}, {name: 'Idea', color: 'c5def5', description: defaultLabels.idea.description}]});
   const response = await worker.fetch(delivery({action: 'created', installation: {id: 9}, repositories: [{full_name: 'o/r'}]}, 'installation'), env);
   assert.equal(response.status, 200);
-  assert.equal(await response.text(), `o/r: created ${Object.keys(defaultLabels).length - 1}, updated 1, removed 0`);
+  assert.equal(await response.text(), `o/r: created ${Object.keys(defaultLabels).length - 1}, updated 1`);
   const created = calls.filter((c) => c.method === 'POST' && c.path === '/repos/o/r/labels').map((c) => c.body.name);
   assert.deepEqual(created, Object.keys(defaultLabels).filter((n) => n !== 'idea'));
   const [rename] = calls.filter((c) => c.method === 'PATCH');
@@ -96,16 +95,16 @@ test('installing the app creates the default labels and leaves other labels alon
   assert.ok(!calls.some((c) => c.method === 'DELETE' || c.path.includes('/labels/alpha')));
 });
 
-test('a config on the default branch drives the sync, including removals', async (t) => {
+test('a complete config drives sync and leaves omitted labels alone', async (t) => {
   const calls = fakeGitHub(t, {
     labels: [{name: 'on hold', color: 'ffffff', description: ''}, {name: 'wontfix', color: 'ffffff', description: ''}],
-    configs: {'': 'defaults: false\nlabels:\n  on hold: {color: fbca04}\nremove: [wontfix, missing]'}
+    configs: {'': 'labels:\n  on hold: {color: fbca04}'}
   });
   const push = {ref: 'refs/heads/main', installation: {id: 9}, repository: {full_name: 'o/r', default_branch: 'main'}, commits: [{added: [], modified: ['.github/labelgate.yaml'], removed: []}]};
   const response = await worker.fetch(delivery(push, 'push'), env);
-  assert.equal(await response.text(), 'o/r: created 0, updated 1, removed 1');
+  assert.equal(await response.text(), 'o/r: created 0, updated 1');
   assert.deepEqual(calls.filter((c) => c.method === 'PATCH').map((c) => [c.path, c.body.color]), [['/repos/o/r/labels/on%20hold', 'fbca04']]);
-  assert.deepEqual(calls.filter((c) => c.method === 'DELETE').map((c) => c.path), ['/repos/o/r/labels/wontfix']);
+  assert.deepEqual(calls.filter((c) => c.method === 'DELETE').map((c) => c.path), []);
 });
 
 test('only config changes on the default branch and new installations trigger a sync', () => {
@@ -126,4 +125,12 @@ test('a failed sync is reported so the delivery can be redelivered', async (t) =
   const response = await worker.fetch(delivery({action: 'created', installation: {id: 9}, repositories: [{full_name: 'o/r'}]}, 'installation'), env);
   assert.equal(response.status, 502);
   assert.match(await response.text(), /o\/r: failed: GET \/repos\/o\/r\/labels/);
+});
+
+test('an empty config file suppresses defaults on installation', async (t) => {
+  const calls = fakeGitHub(t, {configs: {'': ''}});
+  const response = await worker.fetch(delivery({action: 'created', installation: {id: 9}, repositories: [{full_name: 'o/r'}]}, 'installation'), env);
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), 'o/r: created 0, updated 0');
+  assert.ok(!calls.some(c => ['POST', 'PATCH', 'DELETE'].includes(c.method) && c.path.includes('/labels')));
 });

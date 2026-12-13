@@ -72,8 +72,8 @@ app.post('/webhook', async (c) => {
 	let failed = false;
 	for (const repo of repos) {
 		try {
-			const { create, update, remove } = await syncLabels(request, repo);
-			report.push(`${repo}: created ${create.length}, updated ${update.length}, removed ${remove.length}`);
+			const { create, update } = await syncLabels(request, repo);
+			report.push(`${repo}: created ${create.length}, updated ${update.length}`);
 		} catch (error) {
 			console.error(`Labelgate sync failed for ${repo}`, error);
 			failed = true;

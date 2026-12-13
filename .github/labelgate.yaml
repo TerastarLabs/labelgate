@@ -1,5 +1,21 @@
-# Hardware testing is specific to hardware repositories.
+# Complete scheme for this repository. Hardware testing does not apply here.
 labels:
-  needs-hardware: false
-remove:
-  - needs-hardware
+  idea:
+    color: "c5def5"
+    description: Just an idea; not planned to merge as is
+  on-hold:
+    color: "fbca04"
+    description: Paused until the owner decides how to proceed
+  waiting-upstream:
+    color: "bfd4f2"
+    description: Waiting on a change in another project
+  stale:
+    color: "cfd3d7"
+    description: No recent activity; revisit or close
+  needs-alpha:
+    color: "d93f0b"
+    description: Needs testing on an alpha deployment before merging
+  needs-requester-verification:
+    color: "e99695"
+    description: Needs the requester to confirm it works before merging
+block: ["needs-*"]

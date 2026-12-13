@@ -76,7 +76,6 @@ labels:
   needs-design:
     color: "d93f0b"
     description: Waiting for design review
-  stale: false
 block: ["needs-*", "on-hold"]`;
 
 export function justInstalled(url: URL) {
@@ -159,8 +158,8 @@ export function Homepage({ installed }: { installed: boolean }) {
 						</section>
 						<section class="split" id="config">
 							<div><div class="kicker">Configuration</div><h2>Use your team’s vocabulary</h2>
-								<p>Add <code>.github/labelgate.yaml</code> on the default branch. This example adds a design label, stops managing <code>stale</code> and makes <code>on-hold</code> block alongside <code>needs-*</code>.</p>
-								<p>Only labels explicitly listed in <code>remove</code> are deleted from the repository. The gate reads rules from the PR’s target branch, so a PR can’t relax its own checks.</p>
+								<p>Add <code>.github/labelgate.yaml</code> on the default branch. The file defines your complete scheme. This example creates a design label and makes <code>on-hold</code> block alongside <code>needs-*</code>.</p>
+								<p>Defaults apply only when there is no config file. Existing labels omitted from your file are left alone. The gate reads rules from the PR’s target branch, so a PR can’t relax its own checks.</p>
 							</div>
 							<pre><code>{exampleYaml}</code></pre>
 						</section>
