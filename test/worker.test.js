@@ -50,14 +50,14 @@ test('rejects bad signatures and ignores unrelated events', async (t) => {
   assert.equal(calls.length, 0);
 });
 
-test('a needs- label fails the status, using block patterns from the base branch', async (t) => {
+test('the default scheme blocks idea and needs- labels', async (t) => {
   const calls = fakeGitHub(t, {prLabels: ['idea', 'needs-alpha', 'alpha']});
   const response = await worker.fetch(delivery(pullPayload(), 'pull_request'), env);
   assert.equal(response.status, 200);
-  assert.equal(await response.text(), 'failure: Blocked by needs-alpha');
+  assert.equal(await response.text(), 'failure: Blocked by 2 labels: idea, needs-alpha');
   const [status] = statuses(calls);
   assert.equal(status.path, '/repos/o/r/statuses/head');
-  assert.deepEqual(status.body, {state: 'failure', context: 'Label gate', description: 'Blocked by needs-alpha'});
+  assert.deepEqual(status.body, {state: 'failure', context: 'Label gate', description: 'Blocked by 2 labels: idea, needs-alpha'});
   assert.equal(status.auth, 'Bearer installation-token');
   assert.ok(calls.some((c) => c.path.endsWith('/contents/.github/labelgate.yaml')));
 });
@@ -67,7 +67,7 @@ test('no blocking labels passes; a base-branch config can change what blocks', a
   const response = await worker.fetch(delivery(pullPayload('synchronize'), 'pull_request'), {...env, STATUS_CONTEXT: 'Labels'});
   assert.equal(await response.text(), 'failure: Blocked by do-not-merge');
   assert.equal(statuses(calls)[0].body.context, 'Labels');
-  const clean = fakeGitHub(t, {prLabels: ['idea']});
+  const clean = fakeGitHub(t, {prLabels: ['alpha']});
   await worker.fetch(delivery(pullPayload('opened'), 'pull_request'), env);
   assert.deepEqual(statuses(clean)[0].body.state, 'success');
 });
@@ -133,4 +133,11 @@ test('an empty config file suppresses defaults on installation', async (t) => {
   assert.equal(response.status, 200);
   assert.equal(await response.text(), 'o/r: created 0, updated 0');
   assert.ok(!calls.some(c => ['POST', 'PATCH', 'DELETE'].includes(c.method) && c.path.includes('/labels')));
+});
+
+test('on-hold blocks with the shared scheme', async (t) => {
+  const calls = fakeGitHub(t, {prLabels: ['on-hold']});
+  await worker.fetch(delivery(pullPayload(), 'pull_request'), env);
+  assert.equal(statuses(calls)[0].body.state, 'failure');
+  assert.equal(statuses(calls)[0].body.description, 'Blocked by on-hold');
 });

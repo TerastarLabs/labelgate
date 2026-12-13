@@ -1,14 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parse} from 'yaml';
-import {resolveConfig, defaultLabels, matches, blockingLabels, plan, statusDescription} from '../src/scheme.js';
+import {resolveConfig, defaultLabels, defaultBlock, matches, blockingLabels, plan, statusDescription} from '../src/scheme.js';
 
 const names = (scheme) => scheme.labels.map((l) => l.name);
 
-test('no config gives the default scheme and blocks needs- labels', () => {
+test('no config uses the labels and blocking patterns from the shared scheme', () => {
   const scheme = resolveConfig(undefined);
   assert.deepEqual(names(scheme), Object.keys(defaultLabels));
-  assert.deepEqual(scheme.block, ['needs-*']);
+  assert.deepEqual(scheme.block, defaultBlock);
   assert.ok(scheme.labels.every((l) => /^[0-9a-f]{6}$/.test(l.color)));
 });
 

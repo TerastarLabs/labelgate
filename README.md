@@ -2,7 +2,7 @@
 
 **Labels that say why a PR waits.**
 
-Labelgate is a GitHub App hosted on Cloudflare Workers. It gives each repository the same PR-state labels, and publishes a **Label gate** commit status that fails while any `needs-` label is on a pull request. Require that status, and a PR can't merge until its `needs-` labels come off.
+Labelgate is a GitHub App hosted on Cloudflare Workers. It gives each repository the same PR-state labels, and publishes a **Label gate** commit status that fails while any `needs-` label, `idea`, or `on-hold` is on a pull request. Require that status, and a PR can't merge until its blocking labels come off.
 
 [Install the app](https://github.com/apps/terastarlabs-labelgate/installations/new) · [Product and setup](https://labelgate.terastar.net/) · [Source](https://github.com/TerastarLabs/labelgate)
 
@@ -12,21 +12,19 @@ Repositories using the hosted app need no workflow files, webhook configuration,
 
 | Label | Color | Meaning | Blocks merge |
 |---|---|---|---|
-| `idea` | `#c5def5` | Just an idea; not planned to merge as is | No |
-| `on-hold` | `#fbca04` | Paused until the owner decides how to proceed | No |
-| `waiting-upstream` | `#bfd4f2` | Waiting on a change in another project | No |
-| `stale` | `#cfd3d7` | No recent activity; revisit or close | No |
+| `idea` | `#c5def5` | Just an idea; not planned to merge as is | Yes |
+| `on-hold` | `#fbca04` | Paused until the owner decides how to proceed | Yes |
+| `needs-upstream` | `#bfd4f2` | Waiting on a change in another project | Yes |
 | `needs-alpha` | `#d93f0b` | Needs testing on an alpha deployment before merging | Yes |
-| `needs-hardware` | `#b60205` | Needs testing on real hardware before merging | Yes |
 | `needs-requester-verification` | `#e99695` | Needs the requester to confirm it works before merging | Yes |
 
-Blocking labels use warm colors; the rest are cool or gray. Any label matching `needs-*` blocks, whether or not it is in the scheme, so `needs-design` added by hand blocks too.
+The defaults block `idea`, `on-hold`, and any label matching `needs-*` blocks, whether or not it is in the scheme, so `needs-design` added by hand blocks too.
 
 Labelgate never adds labels to or removes labels from pull requests. It only defines the labels in the repository and reports whether a PR carries a blocking one. Labels outside the scheme, such as deployment labels, are left alone.
 
 ## Configuration
 
-Edit the shared defaults in [`defaults/labelgate.yaml`](defaults/labelgate.yaml), or customize an individual repository in `.github/labelgate.yaml` on its default branch. This repository's [config](.github/labelgate.yaml) omits `needs-hardware`, since hardware testing does not apply here.
+Edit the shared defaults in [`defaults/labelgate.yaml`](defaults/labelgate.yaml), or customize an individual repository in `.github/labelgate.yaml` on its default branch. This repository uses the shared defaults.
 
 Without `.github/labelgate.yaml`, Labelgate uses [the default scheme](defaults/labelgate.yaml). When the file exists, it is the complete scheme. Copy the defaults and edit them, or write your own:
 
