@@ -43,9 +43,6 @@ export async function syncLabels(request, repo) {
 	for (const { from, name, color, description } of changes.update) {
 		await request('PATCH', `/repos/${repo}/labels/${label(from)}`, { new_name: name, color, description });
 	}
-	for (const name of changes.remove) {
-		await request('DELETE', `/repos/${repo}/labels/${label(name)}`);
-	}
 	return changes;
 }
 

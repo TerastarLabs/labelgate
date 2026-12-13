@@ -1,0 +1,18 @@
+# Shared scheme, using the same format as .github/labelgate.yaml.
+labels:
+  idea:
+    color: "c5def5"
+    description: Just an idea; not planned to merge as is
+  on-hold:
+    color: "fbca04"
+    description: Paused until the owner decides how to proceed
+  needs-alpha:
+    color: "d93f0b"
+    description: Needs testing on an alpha deployment before merging
+  needs-requester-verification:
+    color: "e99695"
+    description: Needs the requester to confirm it works before merging
+  needs-upstream:
+    color: "bfd4f2"
+    description: Waiting on a change in another project
+block: ["needs-*", "idea", "on-hold"]
