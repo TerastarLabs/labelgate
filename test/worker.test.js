@@ -141,3 +141,20 @@ test('on-hold blocks with the shared scheme', async (t) => {
   assert.equal(statuses(calls)[0].body.state, 'failure');
   assert.equal(statuses(calls)[0].body.description, 'Blocked by on-hold');
 });
+
+test('Ownergate human-review markers pass Labelgate while unfinished work still blocks', async (t) => {
+  for (const marker of ['needs-human', 'NEEDS-HUMAN']) {
+    const calls = fakeGitHub(t, {prLabels: [marker]});
+    await worker.fetch(delivery(pullPayload(), 'pull_request'), env);
+    assert.equal(statuses(calls)[0].body.state, 'success');
+  }
+  const calls = fakeGitHub(t, {prLabels: ['needs-human', 'needs-alpha']});
+  await worker.fetch(delivery(pullPayload(), 'pull_request'), env);
+  assert.equal(statuses(calls)[0].body.description, 'Blocked by needs-alpha');
+});
+
+test('base-branch ignore config controls the published status', async (t) => {
+  const calls = fakeGitHub(t, {prLabels: ['needs-human'], configs: {main: 'block: ["needs-*"]\nignore: ["needs-human"]'}});
+  await worker.fetch(delivery(pullPayload(), 'pull_request'), env);
+  assert.equal(statuses(calls)[0].body.state, 'success');
+});

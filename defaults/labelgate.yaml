@@ -16,3 +16,5 @@ labels:
     color: "bfd4f2"
     description: Waiting on a change in another project
 block: ["needs-*", "idea", "on-hold"]
+# Ownergate keeps this marker after approval; its status owns the verdict.
+ignore: ["needs-human"]

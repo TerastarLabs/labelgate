@@ -57,7 +57,7 @@ export async function publishStatus(request, repo, sha, context, state, descript
 export async function checkPull(request, repo, pr, context) {
 	const scheme = await readScheme(request, repo, pr.base.ref);
 	const labels = await request('GET', `/repos/${repo}/issues/${pr.number}/labels?per_page=100`);
-	const blocking = blockingLabels(labels.map((l) => l.name), scheme.block);
+	const blocking = blockingLabels(labels.map((l) => l.name), scheme.block, scheme.ignore);
 	const state = blocking.length ? 'failure' : 'success';
 	const description = statusDescription(blocking);
 	await publishStatus(request, repo, pr.head.sha, context, state, description);

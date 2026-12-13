@@ -34,7 +34,7 @@ function stringList(value, key) {
 
 /**
  * Validates a complete repository scheme; only a missing file uses the defaults.
- * Returns { labels: [{name, color, description}], block: [patterns] }.
+ * Returns { labels: [{name, color, description}], block: [patterns], ignore: [patterns] }.
  */
 export function resolveConfig(raw) {
 	return validateConfig(raw === undefined ? parse(defaultConfig) : raw);
@@ -43,7 +43,7 @@ export function resolveConfig(raw) {
 function validateConfig(raw) {
 	const config = raw ?? {};
 	if (!isObject(config)) throw new Error('config must be a mapping');
-	const unknown = Object.keys(config).filter((k) => !['labels', 'block'].includes(k));
+	const unknown = Object.keys(config).filter((k) => !['labels', 'block', 'ignore'].includes(k));
 	if (unknown.length) throw new Error(`unknown config key: ${unknown.join(', ')}`);
 	if (config.labels !== undefined && config.labels !== null && !isObject(config.labels)) throw new Error('labels must be a mapping of label names');
 
@@ -65,7 +65,8 @@ function validateConfig(raw) {
 	}
 
 	const block = stringList(config.block, 'block') ?? [];
-	return { labels: [...labels.values()], block };
+	const ignore = stringList(config.ignore, 'ignore') ?? [];
+	return { labels: [...labels.values()], block, ignore };
 }
 
 /** Case-insensitive match where `*` stands for any run of characters. */
@@ -75,8 +76,9 @@ export function matches(name, pattern) {
 }
 
 /** The label names on a PR that block merging, in the order they appear. */
-export function blockingLabels(names, block) {
-	return names.filter((name) => block.some((pattern) => matches(name, pattern)));
+export function blockingLabels(names, block, ignore = []) {
+	return names.filter((name) => block.some((pattern) => matches(name, pattern))
+		&& !ignore.some((pattern) => matches(name, pattern)));
 }
 
 /**

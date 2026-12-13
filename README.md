@@ -2,7 +2,7 @@
 
 **Labels that say why a PR waits.**
 
-Labelgate is a GitHub App hosted on Cloudflare Workers. It gives each repository the same PR-state labels, and publishes a **Label gate** commit status that fails while any `needs-` label, `idea`, or `on-hold` is on a pull request. Require that status, and a PR can't merge until its blocking labels come off.
+Labelgate is a GitHub App hosted on Cloudflare Workers. It gives each repository the same PR-state labels, and publishes a **Label gate** commit status that fails while a blocking label is on a pull request. The defaults block `needs-*`, `idea`, and `on-hold`, and ignore Ownergate's `needs-human` marker. Require that status, and a PR can't merge until its blocking labels come off.
 
 [Install the app](https://github.com/apps/terastarlabs-labelgate/installations/new) · [Product and setup](https://labelgate.terastar.net/) · [Source](https://github.com/TerastarLabs/labelgate)
 
@@ -18,7 +18,7 @@ Repositories using the hosted app need no workflow files, webhook configuration,
 | `needs-alpha` | `#d93f0b` | Needs testing on an alpha deployment before merging | Yes |
 | `needs-requester-verification` | `#e99695` | Needs the requester to confirm it works before merging | Yes |
 
-The defaults block `idea`, `on-hold`, and any label matching `needs-*` blocks, whether or not it is in the scheme, so `needs-design` added by hand blocks too.
+The defaults block `idea`, `on-hold`, and any label matching `needs-*`, except `needs-human`, whether or not it is in the scheme, so `needs-design` added by hand blocks too.
 
 Labelgate never adds labels to or removes labels from pull requests. It only defines the labels in the repository and reports whether a PR carries a blocking one. Labels outside the scheme, such as deployment labels, are left alone.
 
@@ -38,11 +38,14 @@ labels:
     color: "fbca04"
     description: Paused for now
 block: ["needs-*", "on-hold"]
+ignore: ["needs-human"]
 ```
 
-`labels` maps label names to a color and optional description. `block` lists patterns that fail the status. Both default to empty when omitted from a repository config. Patterns match case-insensitively, with `*` matching any run of characters. No fields are inherited from the defaults.
+`labels` maps label names to a color and optional description. `block` lists patterns that fail the status. The optional `ignore` list excludes matching labels from blocking, even if they match `block`. All three fields default to empty when omitted from a repository config. Patterns match case-insensitively, with `*` matching any run of characters. No fields are inherited from the defaults.
 
 Colors are six hex digits, with or without `#`; quote them in YAML so `000000` stays text. Descriptions are at most 100 characters and names at most 50. Names match case-insensitively. Labels in the file are created or updated. Existing labels omitted from the file are left alone; delete unwanted repository labels through GitHub.
+
+The shared defaults ignore `needs-human` because Ownergate keeps that label after approval to mark its human-review requirement. Require Ownergate's **Code owner approval** status to enforce that review. Labelgate does not check whether Ownergate is installed. A repository config fully replaces the defaults, so include `ignore: ["needs-human"]` there to keep this behavior. Removing the ignore entry lets Labelgate block that label too.
 
 An invalid config fails the status with the problem in its description, and fails the sync delivery with the same message.
 

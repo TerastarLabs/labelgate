@@ -76,7 +76,8 @@ labels:
   needs-design:
     color: "d93f0b"
     description: Waiting for design review
-block: ["needs-*", "on-hold"]`;
+block: ["needs-*", "on-hold"]
+ignore: ["needs-human"]`;
 
 export function justInstalled(url: URL) {
 	return url.searchParams.get('setup_action') === 'install'
@@ -150,7 +151,7 @@ export function Homepage({ installed }: { installed: boolean }) {
 						</section>
 						<section class="split" id="labels">
 							<div><div class="kicker">Default labels</div><h2>What’s holding up the merge?</h2>
-								<p>By default, <code>idea</code>, <code>on-hold</code>, and any label starting with <code>needs-</code> fail the gate, including labels you create yourself.</p>
+								<p>By default, <code>idea</code>, <code>on-hold</code>, and any label starting with <code>needs-</code> fail the gate, including labels you create yourself. <code>needs-human</code> is ignored because Ownergate handles its review requirement.</p>
 								<p>Your team or automation decides when to apply and clear labels. Labelgate reads them whenever the PR opens, gets new commits, or changes labels.</p>
 							</div>
 							<ul>{Object.entries(defaultLabels).map(([name, {color,description}])=>
@@ -159,7 +160,7 @@ export function Homepage({ installed }: { installed: boolean }) {
 						<section class="split" id="config">
 							<div><div class="kicker">Configuration</div><h2>Use your team’s vocabulary</h2>
 								<p>Add <code>.github/labelgate.yaml</code> on the default branch. The file defines your complete scheme. This example creates a design label and makes <code>on-hold</code> block alongside <code>needs-*</code>.</p>
-								<p>Defaults apply only when there is no config file. Existing labels omitted from your file are left alone. The gate reads rules from the PR’s target branch, so a PR can’t relax its own checks.</p>
+								<p>Defaults apply only when there is no config file. Existing labels omitted from your file are left alone. Use <code>ignore</code> for labels whose verdict another app handles, such as Ownergate’s <code>needs-human</code>. Require Ownergate’s status to enforce that review. The gate reads rules from the PR’s target branch, so a PR can’t relax its own checks.</p>
 							</div>
 							<pre><code>{exampleYaml}</code></pre>
 						</section>

@@ -21,7 +21,7 @@ test('a repository config is complete and does not inherit default labels or fie
 
 test('empty files and empty mappings do not fall back to defaults', () => {
   for (const raw of [null, {}, parse(''), {labels: {}, block: []}]) {
-    assert.deepEqual(resolveConfig(raw), {labels: [], block: []});
+    assert.deepEqual(resolveConfig(raw), {labels: [], block: [], ignore: []});
   }
 });
 
@@ -75,4 +75,19 @@ test('status descriptions name the blocking labels and fit 140 characters', () =
   const long = statusDescription(Array.from({length: 10}, (_, i) => `needs-something-long-${i}`));
   assert.equal(long.length, 140);
   assert.ok(long.endsWith('…'));
+});
+
+test('the shared scheme delegates needs-human to Ownergate while other blockers still apply', () => {
+  const scheme = resolveConfig(undefined);
+  assert.deepEqual(blockingLabels(['needs-human', 'NEEDS-HUMAN'], scheme.block, scheme.ignore), []);
+  assert.deepEqual(blockingLabels(['needs-human', 'needs-alpha', 'idea', 'on-hold'], scheme.block, scheme.ignore), ['needs-alpha', 'idea', 'on-hold']);
+});
+
+test('ignore patterns use case-insensitive wildcard matching and remain repository-configurable', () => {
+  const scheme = resolveConfig({block: ['needs-*'], ignore: ['needs-external-*']});
+  assert.deepEqual(blockingLabels(['NEEDS-external-review', 'needs-alpha'], scheme.block, scheme.ignore), ['needs-alpha']);
+  const explicit = resolveConfig({block: ['needs-human']});
+  assert.deepEqual(explicit.ignore, []);
+  assert.deepEqual(blockingLabels(['needs-human'], explicit.block, explicit.ignore), ['needs-human']);
+  assert.throws(() => resolveConfig({ignore: 'needs-human'}), /list of non-empty strings/);
 });
