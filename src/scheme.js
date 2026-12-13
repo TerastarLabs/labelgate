@@ -2,24 +2,21 @@
 
 export const configPath = '.github/labelgate.yaml';
 
-/** The built-in scheme. Labels starting `needs-` block merges; the rest only describe a PR's state. */
-export const defaultLabels = {
-	'idea': { color: 'c5def5', description: 'Just an idea; not planned to merge as is' },
-	'on-hold': { color: 'fbca04', description: 'Paused until the owner decides how to proceed' },
-	'waiting-upstream': { color: 'bfd4f2', description: 'Waiting on a change in another project' },
-	'stale': { color: 'cfd3d7', description: 'No recent activity; revisit or close' },
-	'needs-alpha': { color: 'd93f0b', description: 'Needs testing on an alpha deployment before merging' },
-	'needs-hardware': { color: 'b60205', description: 'Needs testing on real hardware before merging' },
-	'needs-requester-verification': { color: 'e99695', description: 'Needs the requester to confirm it works before merging' }
-};
-
-export const defaultBlock = ['needs-*'];
+import { parse } from 'yaml';
+import defaultConfig from '../defaults/labelgate.yaml';
 
 const NAME_MAX = 50;
 const DESCRIPTION_MAX = 100;
 const COLOR = /^#?([0-9a-fA-F]{6})$/;
 const fold = (name) => name.toLowerCase();
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+// Use the same validation for the built-in scheme and repository configs.
+const builtIn = resolveConfig(parse(defaultConfig), {}, []);
+export const defaultLabels = Object.fromEntries(
+	builtIn.labels.map(({ name, ...spec }) => [name, spec])
+);
+export const defaultBlock = builtIn.block;
 
 function checkName(name, where) {
 	if (typeof name !== 'string' || !name.trim()) throw new Error(`${where}: label names must be non-empty strings`);
@@ -39,7 +36,7 @@ function stringList(value, key) {
  * Validates a parsed `.github/labelgate.yaml` and resolves it against the defaults.
  * Returns { labels: [{name, color, description}], remove: [names], block: [patterns] }.
  */
-export function resolveConfig(raw) {
+export function resolveConfig(raw, baseLabels = defaultLabels, baseBlock = defaultBlock) {
 	const config = raw ?? {};
 	if (!isObject(config)) throw new Error('config must be a mapping');
 	const unknown = Object.keys(config).filter((k) => !['defaults', 'labels', 'remove', 'block'].includes(k));
@@ -50,7 +47,7 @@ export function resolveConfig(raw) {
 	// Keyed case-insensitively, as GitHub treats label names
 	const labels = new Map();
 	if (config.defaults !== false) {
-		for (const [name, spec] of Object.entries(defaultLabels)) labels.set(fold(name), { name, ...spec });
+		for (const [name, spec] of Object.entries(baseLabels)) labels.set(fold(name), { name, ...spec });
 	}
 	for (const [name, spec] of Object.entries(config.labels ?? {})) {
 		checkName(name, 'labels');
@@ -77,7 +74,7 @@ export function resolveConfig(raw) {
 		checkName(name, 'remove');
 		if (labels.has(fold(name))) throw new Error(`remove: "${name}" is also in the label scheme`);
 	}
-	const block = stringList(config.block, 'block') ?? defaultBlock;
+	const block = stringList(config.block, 'block') ?? baseBlock;
 	return { labels: [...labels.values()], remove, block };
 }
 

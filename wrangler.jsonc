@@ -8,6 +8,7 @@
   "jsx_fragment": "",
   "tsconfig": "tsconfig.json",
   "compatibility_date": "2026-12-01",
+  "rules": [{ "type": "Text", "globs": ["**/*.yaml"], "fallthrough": true }],
   "observability": { "enabled": true },
   // Workers Builds runs `wrangler preview` on non-main branches; previews get no production secrets.
   "previews": {}

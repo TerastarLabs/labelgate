@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --import tsx --test test/*.test.js",
+    "test": "node --import ./test/yaml-loader.js --import tsx --test test/*.test.js",
     "deploy": "npx wrangler@4 deploy"
   },
   "dependencies": {
