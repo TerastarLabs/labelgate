@@ -26,6 +26,8 @@ Labelgate never adds labels to or removes labels from pull requests. It only def
 
 ## Configuration
 
+Edit the shared defaults in [`src/scheme.js`](src/scheme.js), or customize an individual repository in `.github/labelgate.yaml` on its default branch. This repository's [config](.github/labelgate.yaml) disables and deletes `needs-hardware`, since hardware testing does not apply here.
+
 Without `.github/labelgate.yaml`, Labelgate uses the default scheme above. A config overrides it by label name:
 
 ```yaml

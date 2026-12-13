@@ -1,0 +1,5 @@
+# Hardware testing is specific to hardware repositories.
+labels:
+  needs-hardware: false
+remove:
+  - needs-hardware
