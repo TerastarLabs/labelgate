@@ -128,7 +128,7 @@ export function Homepage({ installed }: { installed: boolean }) {
 									<h3>Fix Bluetooth reconnect</h3>
 									<fieldset>
 										<legend>Try adding or removing labels</legend>
-										{['needs-hardware', 'needs-alpha'].map((name, i) =>
+										{['needs-upstream', 'needs-alpha'].map((name, i) =>
 											<label class="pill"><input type="checkbox" checked={i === 0} aria-label={name}/>{name}</label>)}
 									</fieldset>
 									<div class="result" role="status"><div><strong>Label gate</strong>
@@ -144,13 +144,13 @@ export function Homepage({ installed }: { installed: boolean }) {
 							<div class="kicker">Setup</div><h2>From a label to a merge rule</h2>
 							<div class="steps">
 								<div><span class="number">01</span><h3>Choose repositories</h3><p><a href={install}>Install the app</a> on GitHub. Labelgate creates missing labels and updates the ones it manages. No workflow files or repository secrets needed.</p></div>
-								<div><span class="number">02</span><h3>Flag what’s missing</h3><p>Add <code>needs-hardware</code> to a PR. Labelgate reports a failed status on the latest commit. After testing, remove the label. The status passes when the last blocker is gone.</p></div>
+								<div><span class="number">02</span><h3>Flag what’s missing</h3><p>Add <code>needs-upstream</code> to a PR. Labelgate reports a failed status on the latest commit. When the upstream change lands, remove the label. The status passes when the last blocker is gone.</p></div>
 								<div><span class="number">03</span><h3>Require the status</h3><p>In the target branch’s ruleset or branch protection, require <b>Label gate</b> from <b>TerastarLabs Labelgate</b>. Without an enforced rule, the status is advisory. Availability depends on your GitHub plan.</p></div>
 							</div>
 						</section>
 						<section class="split" id="labels">
 							<div><div class="kicker">Default labels</div><h2>What’s holding up the merge?</h2>
-								<p>Any label starting with <code>needs-</code> fails the gate by default, even one you create yourself. The other labels give reviewers context.</p>
+								<p>By default, <code>idea</code>, <code>on-hold</code>, and any label starting with <code>needs-</code> fail the gate, including labels you create yourself.</p>
 								<p>Your team or automation decides when to apply and clear labels. Labelgate reads them whenever the PR opens, gets new commits, or changes labels.</p>
 							</div>
 							<ul>{Object.entries(defaultLabels).map(([name, {color,description}])=>
