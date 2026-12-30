@@ -3,11 +3,30 @@ import { defaultLabels } from './scheme.js';
 
 const install = 'https://github.com/apps/terastarlabs-labelgate/installations/new';
 const icon = 'data:image/svg+xml,' + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#b4f799"/><g stroke="#10292e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M8 8h9l11 11-9 9L8 17Z"/><circle cx="13.5" cy="13.5" r="1.7" fill="#10292e" stroke="none"/></g></svg>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#75edbd"/><g stroke="#10292e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M8 8h9l11 11-9 9L8 17Z"/><circle cx="13.5" cy="13.5" r="1.7" fill="#10292e" stroke="none"/></g></svg>`,
+);
+
+const star = 'data:image/svg+xml,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="sky">
+      <stop stop-color="#26efff"/>
+      <stop offset=".5" stop-color="#6585a5"/>
+      <stop offset="1" stop-color="#c259ff"/>
+    </linearGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="white"/>
+      <stop offset=".45" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <path id="star" fill-rule="evenodd" d="M50 2 62 36H99L69 58 81 94 50 72 19 94 31 58 1 36H38ZM50 23 43 44H24L40 56 34 75 50 63 66 75 60 56 76 44H57Z"/>
+  </defs>
+  <use href="#star" fill="url(#sky)"/>
+  <use href="#star" fill="url(#light)"/>
+</svg>`,
 );
 
 const css = `
-:root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#142c31;background:#fafbf6;line-height:1.55;--ink:#10292e;--accent:#b4f799}
+:root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#142c31;background:#fafbf6;line-height:1.55;--ink:#10292e;--vigil:#d2ef8f;--labelgate:#75edbd;--ownergate:#92bdff;--linegate:#c8afff;--accent:var(--labelgate);--offset:var(--ownergate)}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,pre{margin:0}
 a{color:inherit;text-underline-offset:5px}
@@ -15,13 +34,34 @@ a:hover{opacity:.8}
 .wrap{width:min(1120px,89%);margin:auto}
 header{background:var(--ink);color:white}
 nav,.brand,.row,footer,.actions{display:flex;align-items:center;gap:22px}
-.family{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.family a{font-size:14px;color:#c5d8d8}.family a[aria-current]{color:var(--accent)}.family a:hover{text-decoration:underline}.family a:first-child{margin-right:auto}.family a:not(:first-child):before{content:"";display:inline-block;border-radius:50%;background:var(--dot);width:8px;height:8px;margin-right:6px}.family a:nth-child(2){--dot:#b4f799}.family a:nth-child(3){--dot:#99caff}.family a:nth-child(4){--dot:#d1b8ff}
-@media(max-width:960px){nav{flex-wrap:wrap}.family{order:3;width:100%;justify-content:space-between;gap:12px}.family a:first-child{margin:0}.family a{font-size:13px}}
-@media(max-width:480px){.family a:first-child{width:100%}footer{flex-wrap:wrap}footer .button{max-width:100%}.family{gap:10px}.row a{font-size:13px}nav{gap:14px}}
+.family{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.family a{display:inline-flex;align-items:center;gap:6px;min-height:34px;font-size:14px;color:#c5d8d8}
+.family .publisher{color:#f6fbff;font-weight:700;white-space:nowrap}
+.family .vigil{--dot:var(--vigil)}.family .labelgate{--dot:var(--labelgate)}
+.family .ownergate{--dot:var(--ownergate)}.family .linegate{--dot:var(--linegate)}
+.family a:not(.publisher):before{content:"";border-radius:50%;background:var(--dot);width:8px;height:8px}
+.family a[aria-current],.family a:hover{text-decoration:underline}
+.family a[aria-current]{color:var(--dot)}
+@media(max-width:1150px){
+  nav{flex-wrap:wrap;row-gap:10px}
+  .family{order:3;width:100%;justify-content:space-between;gap:4px 10px}
+}
+@media(max-width:650px){
+  .family .publisher{width:100%}
+  .family a,.row a{font-size:13px}
+  nav{column-gap:10px}
+  footer{flex-wrap:wrap}
+}
+@media(max-width:390px){
+  .family a{font-size:12px;gap:4px;letter-spacing:-.02em}
+  .family{column-gap:4px}
+  .family a:not(.publisher):before{width:6px;height:6px}
+}
 nav,footer{justify-content:space-between;padding:24px 0}
 nav{border-bottom:1px solid #ffffff25}
+nav a:focus-visible{outline-color:var(--accent)}
 nav a,footer a{font-weight:600;font-size:15px;text-decoration:none}
-.brand img{border-radius:25%;box-shadow:-3px 3px #84bcfa}
+.brand img{border-radius:25%;box-shadow:-3px 3px var(--offset)}
 .brand{gap:10px;font-size:23px;letter-spacing:-1px;font-weight:750}
 .hero,.split{display:grid;grid-template-columns:1.12fr 1fr;gap:7%;align-items:center;padding:86px 0 100px}
 h1,h2,h3{line-height:1.08;letter-spacing:-.045em;text-wrap:balance}
@@ -35,7 +75,7 @@ h3{font-size:22px;margin-bottom:10px}
 header .kicker{color:var(--accent)}
 .stage{position:relative;isolation:isolate;padding:34px 12px;background:radial-gradient(#507074 1px,transparent 1px) center/17px 17px}
 .card{color:var(--ink);position:relative;background:#fff;border-radius:17px;padding:28px;box-shadow:0 12px 35px #0003}
-.card:before,.card:after{content:"";position:absolute;inset:0;border-radius:inherit;background:#84bcfa;transform:rotate(-6deg);z-index:-2}
+.card:before,.card:after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--offset);transform:rotate(-6deg);z-index:-2}
 .card:after{background:var(--accent);transform:rotate(4deg);z-index:-1}
 small,.number{color:#55656b;font-size:14px}
 .card h3{margin:14px 0 22px;font-size:24px}
@@ -55,7 +95,7 @@ fieldset:has(input:checked) + .result:before{content:"×";background:#c3322a}
 fieldset:has(input:checked) + .result .blocked{display:block}
 section{padding:72px 0;border-bottom:1px solid #d6dfdb}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin-top:40px}
-.number{display:inline-block;color:#235941;background:#def3d6;border-radius:7px;padding:5px 10px;margin-bottom:18px}
+.number{display:inline-block;color:#145541;background:#d5f5e7;border-radius:7px;padding:5px 10px;margin-bottom:18px}
 main p,li{color:#435b60}
 code{font-size:.92em;overflow-wrap:anywhere}
 .split{padding:72px 0;align-items:start}
@@ -65,7 +105,7 @@ ul{padding:0;list-style:none}
 li{display:flex;gap:12px;align-items:baseline;margin-top:16px}
 .label{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%}
 li b{display:block;color:var(--ink)}
-aside{background:#e1f7da;color:var(--ink);padding:32px 0}
+aside{background:#d8f9eb;color:var(--ink);padding:32px 0}
 aside h2{font-size:27px;margin-bottom:12px}
 footer{flex-wrap:wrap}
 @media(max-width:850px){.hero,.split,.steps{grid-template-columns:1fr;gap:36px}.hero,section,.split{padding:48px 0}.stage{max-width:520px;width:100%;margin:auto}.card{padding:20px}.row,.actions{gap:14px;flex-wrap:wrap}.actions{font-size:15px}.row a:first-child{display:none}.brand{font-size:20px}nav{padding:18px 0}pre{min-width:0;font-size:13px}.steps{margin-top:28px}.number{margin-bottom:10px}}
@@ -108,16 +148,19 @@ export function Homepage({ installed }: { installed: boolean }) {
 								<img src={icon} width="34" height="34" alt="" />Labelgate
 							</a>
 							<div class="family">
-							  <a href="https://terastar.net/">Terastar Labs ↗</a>
-							  <a href="https://labelgate.terastar.net/" aria-current="page">Labelgate</a>
-							  <a href="https://ownergate.terastar.net/">Ownergate</a>
-							  <a href="https://linegate.terastar.net/">Linegate</a>
+							  <a class="publisher" href="https://terastar.net/">
+							    <img src={star} width="24" height="24" alt="" />Terastar Labs <span aria-hidden="true">↗</span>
+							  </a>
+							  <a class="vigil" href="https://focusvigil.com/">Vigil</a>
+							  <a class="labelgate" href="https://labelgate.terastar.net/" aria-current="page">Labelgate</a>
+							  <a class="ownergate" href="https://ownergate.terastar.net/">Ownergate</a>
+							  <a class="linegate" href="https://linegate.terastar.net/">Linegate</a>
 							</div>
 							<div class="row"><a href="#labels">Labels</a><a href="#config">Configuration</a></div>
 						</nav>
 						<div class="hero">
 							<div>
-								<div class="kicker">PR labels · TerastarLabs</div>
+								<div class="kicker">GitHub app · PR labels</div>
 								<h1>Labels that say why a PR waits.</h1>
 								<p class="intro">Give every repository the same labels. Add a <code>needs-*</code> label to flag unfinished work. Require the Label gate status to keep the PR from merging until it’s cleared.</p>
 								<div class="actions"><a class="button" href={install}>Install on GitHub ↗</a><a href="#setup">How it works</a></div>
@@ -161,13 +204,13 @@ export function Homepage({ installed }: { installed: boolean }) {
 								<p>Add <code>.github/labelgate.yaml</code> on the default branch. The file defines your complete scheme. This example creates a design label and makes <code>on-hold</code> block alongside <code>needs-*</code>.</p>
 								<p>Defaults apply only when there is no config file. Existing labels omitted from your file are left alone. The gate reads rules from the PR’s target branch, so a PR can’t relax its own checks.</p>
 							</div>
-							<pre><code>{exampleYaml}</code></pre>
+							<pre tabindex="0" role="region" aria-label="Example Labelgate configuration"><code>{exampleYaml}</code></pre>
 						</section>
 						<section><h3>What access does Labelgate need?</h3>
 							<p>It reads repository contents for configuration and pull requests for context. It uses Issues write access to manage repository labels and commit status write access to publish results. Labelgate has no database. Labels and statuses live in GitHub.</p>
 						</section>
 					</main>
-					<div class="wrap"><footer><strong>TerastarLabs / Labelgate</strong><a class="button" href={install}>Install on GitHub ↗</a></footer></div>
+					<div class="wrap"><footer><strong>Labelgate by Terastar Labs</strong><a class="button" href={install}>Install on GitHub ↗</a></footer></div>
 				</body>
 			</html>
 		</>
