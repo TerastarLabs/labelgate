@@ -17,3 +17,22 @@ test('the worker serves the homepage with the default scheme and a post-install 
   assert.match(installed, /Labelgate installed/);
   assert.equal((await worker.fetch(new Request('https://labelgate.example/nope'))).status, 404);
 });
+
+test('the app navigation matches the Terastar Labs directory and marks Labelgate as current', async () => {
+  const response = await worker.fetch(new Request('https://labelgate.example/'));
+  const html = await response.text();
+  const family = html.match(/<div class="family">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(family);
+  assert.deepEqual([...family.matchAll(/href="([^"]+)"/g)].map(match => match[1]), [
+    'https://terastar.net/',
+    'https://focusvigil.com/',
+    'https://labelgate.terastar.net/',
+    'https://ownergate.terastar.net/',
+    'https://linegate.terastar.net/',
+  ]);
+  assert.equal(family.match(/aria-current=/g)?.length, 1);
+  assert.match(family, /aria-current="page">Labelgate</);
+  assert.match(html, /--labelgate:#75edbd/);
+  assert.match(html, /--accent:var\(--labelgate\)/);
+  assert.match(html, /fill%3D%22%2375edbd%22/);
+});
